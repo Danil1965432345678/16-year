@@ -11,10 +11,10 @@
   --rose-gold: #F8C8DC;
   --text-main: #4A2535;
   --text-muted: #8E5B70;
-  --glass-bg: rgba(255, 253, 253, 0.72);
-  --glass-bg-strong: rgba(255, 253, 253, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.85);
-  --glass-shadow: 0 14px 38px rgba(255, 107, 157, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-bg: rgba(255, 253, 253, 0.88);
+  --glass-bg-strong: rgba(255, 253, 253, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 12px 32px rgba(255, 107, 157, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   --accent-grad: linear-gradient(135deg, #FF8FB3 0%, #FF6B9D 55%, #FF4785 100%);
   --pearl-grad: linear-gradient(145deg, #FFFDFD 0%, #FFEAF2 50%, #FFD6E7 100%);
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -27,10 +27,10 @@
 body[data-vibe="concert"] {
   --text-main: #FFF5FA;
   --text-muted: #F9B8D2;
-  --glass-bg: rgba(48, 16, 36, 0.68);
-  --glass-bg-strong: rgba(58, 19, 44, 0.86);
+  --glass-bg: rgba(54, 17, 41, 0.88);
+  --glass-bg-strong: rgba(58, 19, 44, 0.94);
   --glass-border: rgba(255, 158, 187, 0.48);
-  --glass-shadow: 0 16px 42px rgba(255, 71, 133, 0.35), inset 0 1px 0 rgba(255, 214, 231, 0.35);
+  --glass-shadow: 0 14px 36px rgba(255, 71, 133, 0.32), inset 0 1px 0 rgba(255, 214, 231, 0.3);
   --accent-grad: linear-gradient(135deg, #FF4785 0%, #FF6B9D 50%, #C84BFF 100%);
 }
 
@@ -41,26 +41,35 @@ body[data-vibe="concert"] {
   -webkit-tap-highlight-color: transparent;
 }
 
-html,
+/* ВАЖНО: никаких overflow: hidden и overscroll-behavior на html/body,
+   чтобы страница нативно скроллилась и колесиком, и пальцем */
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  background: var(--milk-rose);
+}
+
 body {
   margin: 0;
   padding: 0;
   width: 100%;
-  min-height: 100dvh;
-  overflow-x: hidden;
+  min-height: 100%;
+  overflow-x: clip;
   font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: var(--text-main);
   background: var(--milk-rose);
   -webkit-font-smoothing: antialiased;
-  overscroll-behavior-y: contain;
-  transition: color 0.5s var(--ease-spring), background 0.5s var(--ease-spring);
+  transition: color 0.4s var(--ease-spring), background 0.4s var(--ease-spring);
 }
 
-/* Убираем стандартные скроллбары */
-::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
+/* Прячем полосу прокрутки только на сенсорных экранах */
+@media (pointer: coarse) {
+  ::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
 }
 
 button,
@@ -93,7 +102,7 @@ img {
 }
 
 /* =========================================================
-   2. ЖИВОЙ ФОН, СФЕРЫ И CANVAS
+   2. ЖИВОЙ ФОН, СФЕРЫ И CANVAS (БЕЗ ТОРМОЗОВ GPU)
    ========================================================= */
 .ambient-bg {
   position: fixed;
@@ -102,7 +111,7 @@ img {
   overflow: hidden;
   pointer-events: none;
   background: radial-gradient(circle at 20% 15%, #FFFDFD 0%, #FFE4EF 45%, #FFD6E7 100%);
-  transition: background 0.6s var(--ease-spring);
+  transition: background 0.5s var(--ease-spring);
 }
 
 body[data-vibe="concert"] .ambient-bg {
@@ -112,86 +121,75 @@ body[data-vibe="concert"] .ambient-bg {
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(55px);
-  opacity: 0.72;
+  opacity: 0.6;
+  pointer-events: none;
   will-change: transform;
-  animation: orbFloat 16s ease-in-out infinite alternate;
+  animation: orbFloat 18s ease-in-out infinite alternate;
 }
 
 .orb-1 {
-  width: 72vw;
-  height: 72vw;
-  max-width: 380px;
-  max-height: 380px;
+  width: 78vw;
+  height: 78vw;
+  max-width: 400px;
+  max-height: 400px;
   top: -12%;
   left: -16%;
-  background: radial-gradient(circle, #FF9EBB, #FFD6E7);
+  background: radial-gradient(circle, #FF9EBB 0%, transparent 70%);
 }
 
 .orb-2 {
-  width: 68vw;
-  height: 68vw;
-  max-width: 360px;
-  max-height: 360px;
+  width: 74vw;
+  height: 74vw;
+  max-width: 380px;
+  max-height: 380px;
   bottom: -10%;
   right: -18%;
-  background: radial-gradient(circle, #FF6B9D, #FF9EBB);
+  background: radial-gradient(circle, #FF6B9D 0%, transparent 70%);
   animation-delay: -5s;
 }
 
 .orb-3 {
-  width: 55vw;
-  height: 55vw;
-  max-width: 280px;
-  max-height: 280px;
+  width: 60vw;
+  height: 60vw;
+  max-width: 300px;
+  max-height: 300px;
   top: 42%;
-  left: 35%;
-  background: radial-gradient(circle, #FFFDFD, #FFD6E7);
+  left: 30%;
+  background: radial-gradient(circle, #FFFDFD 0%, transparent 70%);
   animation-delay: -9s;
 }
 
 .orb-4 {
-  width: 48vw;
-  height: 48vw;
-  max-width: 240px;
-  max-height: 240px;
+  width: 52vw;
+  height: 52vw;
+  max-width: 260px;
+  max-height: 260px;
   top: 18%;
   right: -10%;
-  background: radial-gradient(circle, #FFD1E3, #FF8FB3);
+  background: radial-gradient(circle, #FFD1E3 0%, transparent 70%);
   animation-delay: -12s;
 }
 
 body[data-vibe="concert"] .orb-1 {
-  background: radial-gradient(circle, #FF4785, #9E1F63);
-  opacity: 0.55;
+  background: radial-gradient(circle, #FF4785 0%, transparent 70%);
 }
 
 body[data-vibe="concert"] .orb-2 {
-  background: radial-gradient(circle, #C84BFF, #FF4785);
-  opacity: 0.5;
+  background: radial-gradient(circle, #C84BFF 0%, transparent 70%);
 }
 
 body[data-vibe="concert"] .orb-3 {
-  background: radial-gradient(circle, #FF6B9D, #59114D);
-  opacity: 0.4;
+  background: radial-gradient(circle, #FF6B9D 0%, transparent 70%);
 }
 
 .shimmer-overlay {
-  position: absolute;
-  inset: -50%;
-  background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(255, 255, 255, 0.28) 60deg, transparent 120deg, rgba(255, 214, 231, 0.25) 240deg, transparent 360deg);
-  animation: slowSpin 26s linear infinite;
-  opacity: 0.55;
+  display: none;
 }
 
 @keyframes orbFloat {
   0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(24px, -28px, 0) scale(1.08); }
-  100% { transform: translate3d(-18px, 22px, 0) scale(0.95); }
-}
-
-@keyframes slowSpin {
-  to { transform: rotate(360deg); }
+  50% { transform: translate3d(20px, -22px, 0) scale(1.06); }
+  100% { transform: translate3d(-14px, 18px, 0) scale(0.96); }
 }
 
 #fx-canvas {
@@ -204,7 +202,7 @@ body[data-vibe="concert"] .orb-3 {
 }
 
 /* =========================================================
-   3. ОБЩИЕ GLASSMORPHISM-КОМПОНЕНТЫ И ТИПОГРАФИКА
+   3. ОБЩИЕ КАРТОЧКИ И КНОПКИ
    ========================================================= */
 .serif-accent {
   font-family: 'Cormorant Garamond', Georgia, serif;
@@ -213,13 +211,11 @@ body[data-vibe="concert"] .orb-3 {
 .glass-card {
   position: relative;
   background: var(--glass-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   border: 1.5px solid var(--glass-border);
   border-radius: 26px;
   box-shadow: var(--glass-shadow);
   overflow: hidden;
-  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-spring), background 0.4s ease;
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-spring), background 0.35s ease;
 }
 
 .glass-card::before {
@@ -227,7 +223,7 @@ body[data-vibe="concert"] .orb-3 {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.45) 0%, transparent 38%, rgba(255, 192, 216, 0.14) 100%);
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.42) 0%, transparent 40%, rgba(255, 192, 216, 0.14) 100%);
   pointer-events: none;
 }
 
@@ -245,8 +241,8 @@ body[data-vibe="concert"] .orb-3 {
   font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.02em;
-  box-shadow: 0 10px 26px rgba(255, 107, 157, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.55);
-  transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-spring);
+  box-shadow: 0 10px 24px rgba(255, 107, 157, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+  transition: transform 0.25s var(--ease-spring);
   overflow: hidden;
 }
 
@@ -257,7 +253,7 @@ body[data-vibe="concert"] .orb-3 {
   left: -60%;
   width: 45%;
   height: 200%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
   transform: rotate(24deg);
   animation: btnShine 3.6s ease-in-out infinite;
 }
@@ -283,7 +279,7 @@ body[data-vibe="concert"] .orb-3 {
   font-size: 13px;
   font-weight: 800;
   box-shadow: 0 6px 16px rgba(255, 107, 157, 0.28);
-  transition: transform 0.25s var(--ease-spring);
+  transition: transform 0.22s var(--ease-spring);
 }
 
 .pill-btn:active {
@@ -291,7 +287,7 @@ body[data-vibe="concert"] .orb-3 {
 }
 
 .pill-btn-soft {
-  background: rgba(255, 253, 253, 0.85);
+  background: rgba(255, 253, 253, 0.9);
   color: var(--pink-deep);
   border: 1px solid rgba(255, 158, 187, 0.55);
   box-shadow: 0 4px 12px rgba(255, 107, 157, 0.12);
@@ -305,14 +301,13 @@ body[data-vibe="concert"] .pill-btn-soft {
 .pill-btn-sm {
   padding: 6px 13px;
   font-size: 12px;
-  background: rgba(255, 253, 253, 0.82);
+  background: rgba(255, 253, 253, 0.88);
   color: var(--text-main);
   border: 1px solid rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(8px);
 }
 
 body[data-vibe="concert"] .pill-btn-sm {
-  background: rgba(58, 19, 44, 0.8);
+  background: rgba(58, 19, 44, 0.85);
   color: #FFFDFD;
   border-color: rgba(255, 158, 187, 0.4);
 }
@@ -331,12 +326,12 @@ body[data-vibe="concert"] .pill-btn-sm {
   padding: calc(10px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
   max-width: 480px;
   margin: 0 auto;
-  transition: opacity 0.65s var(--ease-spring), transform 0.65s var(--ease-spring);
+  transition: opacity 0.55s var(--ease-spring), transform 0.55s var(--ease-spring);
 }
 
 .show-layer.is-fading-out {
   opacity: 0;
-  transform: scale(1.04);
+  transform: scale(1.03);
   pointer-events: none;
 }
 
@@ -398,10 +393,9 @@ body[data-vibe="concert"] .pill-btn-sm {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-muted);
-  background: rgba(255, 253, 253, 0.6);
+  background: rgba(255, 253, 253, 0.72);
   padding: 4px 10px;
   border-radius: 999px;
-  backdrop-filter: blur(8px);
 }
 
 .show-stage {
@@ -418,18 +412,19 @@ body[data-vibe="concert"] .pill-btn-sm {
 .scene-card {
   width: 100%;
   max-height: 100%;
+  overflow-y: auto;
   padding: 24px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  animation: sceneEnter 0.58s var(--ease-spring) both;
+  animation: sceneEnter 0.55s var(--ease-spring) both;
 }
 
 @keyframes sceneEnter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 26px, 0) scale(0.95);
+    transform: translate3d(0, 22px, 0) scale(0.96);
   }
   100% {
     opacity: 1;
@@ -544,7 +539,7 @@ body[data-vibe="concert"] .pill-btn-sm {
   max-width: 270px;
   padding: 12px;
   border-radius: 22px;
-  background: rgba(255, 253, 253, 0.92);
+  background: rgba(255, 253, 253, 0.94);
   border: 2px solid #FFFFFF;
   box-shadow: 0 18px 40px rgba(255, 107, 157, 0.34);
   opacity: 0;
@@ -656,10 +651,10 @@ body[data-vibe="concert"] .pill-btn-sm {
   flex-direction: column;
   padding: 6px;
   border-radius: 18px;
-  background: rgba(255, 253, 253, 0.88);
+  background: rgba(255, 253, 253, 0.92);
   border: 2px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 8px 20px rgba(255, 107, 157, 0.14);
-  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
+  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
   overflow: hidden;
 }
 
@@ -739,7 +734,7 @@ body[data-vibe="concert"] .pill-btn-sm {
   color: #6B3349;
 }
 
-/* ИТОГОВЫЕ ТРИО (ЖИВОТНЫЕ И АНИМЕ) */
+/* ИТОГОВЫЕ ТРИО */
 .trio-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -749,7 +744,7 @@ body[data-vibe="concert"] .pill-btn-sm {
 }
 
 .trio-item {
-  background: rgba(255, 253, 253, 0.9);
+  background: rgba(255, 253, 253, 0.94);
   border: 1.5px solid #FFFFFF;
   border-radius: 16px;
   padding: 5px;
@@ -880,7 +875,6 @@ body[data-vibe="concert"] .pill-btn-sm {
   color: var(--text-muted);
 }
 
-/* Итоговый список Топ-5 в шоу */
 .top5-summary-list {
   width: 100%;
   display: flex;
@@ -895,7 +889,7 @@ body[data-vibe="concert"] .pill-btn-sm {
   gap: 10px;
   padding: 9px 11px;
   border-radius: 16px;
-  background: rgba(255, 253, 253, 0.85);
+  background: rgba(255, 253, 253, 0.9);
   border: 1px solid #FFFFFF;
   text-align: left;
   transition: transform 0.25s var(--ease-spring), border-color 0.25s ease;
@@ -964,31 +958,30 @@ body[data-vibe="concert"] .pill-btn-sm {
   color: var(--text-main);
   margin: 10px 0 20px;
   text-align: left;
-  background: rgba(255, 253, 253, 0.55);
+  background: rgba(255, 253, 253, 0.6);
   padding: 16px;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.85);
 }
 
 /* =========================================================
-   5. ФИНАЛЬНЫЙ ИНТЕРАКТИВНЫЙ ХАБ
+   5. ФИНАЛЬНЫЙ ИНТЕРАКТИВНЫЙ ХАБ (ПЛАВНЫЙ СКРОЛЛ)
    ========================================================= */
 .hub-layer {
   position: relative;
   z-index: 10;
   max-width: 480px;
   margin: 0 auto;
-  min-height: 100dvh;
-  padding: calc(12px + var(--safe-top)) 14px calc(94px + var(--safe-bottom));
+  padding: calc(12px + var(--safe-top)) 14px calc(104px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
   gap: 14px;
-  animation: hubFadeIn 0.7s var(--ease-spring) both;
+  animation: hubFadeIn 0.55s ease both;
 }
 
 @keyframes hubFadeIn {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .hub-header {
@@ -1038,11 +1031,11 @@ body[data-vibe="concert"] .pill-btn-sm {
   gap: 6px;
   padding: 8px 11px;
   border-radius: 16px;
-  background: rgba(255, 253, 253, 0.85);
+  background: rgba(255, 253, 253, 0.9);
   border: 1px solid rgba(255, 158, 187, 0.55);
   box-shadow: 0 6px 16px rgba(255, 107, 157, 0.16);
   text-align: left;
-  transition: transform 0.25s var(--ease-spring);
+  transition: transform 0.22s var(--ease-spring);
   flex-shrink: 0;
 }
 
@@ -1080,8 +1073,8 @@ body[data-vibe="concert"] .replay-btn {
   gap: 7px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
@@ -1089,7 +1082,7 @@ body[data-vibe="concert"] .replay-btn {
 }
 
 body[data-vibe="concert"] .toggle-chip {
-  background: rgba(255, 158, 187, 0.14);
+  background: rgba(255, 158, 187, 0.16);
   border-color: rgba(255, 158, 187, 0.35);
 }
 
@@ -1145,7 +1138,7 @@ body[data-vibe="concert"] .toggle-chip {
   border-radius: 16px;
   background: linear-gradient(135deg, rgba(255, 71, 133, 0.28), rgba(200, 75, 255, 0.24));
   border: 1px solid rgba(255, 158, 187, 0.55);
-  animation: sceneEnter 0.45s var(--ease-spring) both;
+  animation: sceneEnter 0.4s var(--ease-spring) both;
 }
 
 .ksb-avatar {
@@ -1165,11 +1158,16 @@ body[data-vibe="concert"] .toggle-chip {
 }
 
 /* Вкладки */
+.hub-content {
+  display: flex;
+  flex-direction: column;
+}
+
 .tab-panel {
   display: none;
   flex-direction: column;
   gap: 14px;
-  animation: tabEnter 0.42s var(--ease-spring) both;
+  animation: tabEnter 0.38s var(--ease-spring) both;
 }
 
 .tab-panel.is-active {
@@ -1177,8 +1175,8 @@ body[data-vibe="concert"] .toggle-chip {
 }
 
 @keyframes tabEnter {
-  from { opacity: 0; transform: translateY(12px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .tab-panel > .glass-card {
@@ -1247,6 +1245,10 @@ body[data-vibe="concert"] .toggle-chip {
   animation: slowSpin 14s linear infinite;
 }
 
+@keyframes slowSpin {
+  to { transform: rotate(360deg); }
+}
+
 .clicker-core {
   width: 100%;
   height: 100%;
@@ -1255,7 +1257,7 @@ body[data-vibe="concert"] .toggle-chip {
   display: grid;
   place-items: center;
   font-size: 44px;
-  box-shadow: 0 16px 34px rgba(255, 71, 133, 0.38), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+  box-shadow: 0 14px 30px rgba(255, 71, 133, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.65);
 }
 
 .rank-box {
@@ -1265,8 +1267,8 @@ body[data-vibe="concert"] .toggle-chip {
   text-align: center;
   padding: 12px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.85);
 }
 
 body[data-vibe="concert"] .rank-box {
@@ -1332,7 +1334,7 @@ body[data-vibe="concert"] .rank-box {
   align-items: center;
   text-align: center;
   color: #4A2535;
-  transition: transform 0.42s var(--ease-spring), opacity 0.38s ease;
+  transition: transform 0.38s var(--ease-spring), opacity 0.35s ease;
   will-change: transform;
 }
 
@@ -1363,8 +1365,8 @@ body[data-vibe="concert"] .rank-box {
   margin: 12px 0 14px;
   padding: 16px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   font-size: 15px;
   font-weight: 700;
   line-height: 1.45;
@@ -1372,7 +1374,6 @@ body[data-vibe="concert"] .rank-box {
   min-height: 76px;
   display: grid;
   place-items: center;
-  transition: transform 0.35s var(--ease-spring);
 }
 
 body[data-vibe="concert"] .compliment-box {
@@ -1381,7 +1382,7 @@ body[data-vibe="concert"] .compliment-box {
 }
 
 .compliment-box.is-pop {
-  animation: complimentPop 0.42s var(--ease-spring);
+  animation: complimentPop 0.4s var(--ease-spring);
 }
 
 @keyframes complimentPop {
@@ -1393,8 +1394,8 @@ body[data-vibe="concert"] .compliment-box {
 .hub-player-box {
   padding: 14px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.62);
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
   margin-bottom: 14px;
 }
 
@@ -1511,12 +1512,11 @@ body[data-vibe="concert"] .hub-player-box {
   gap: 12px;
   padding: 10px;
   border-radius: 20px;
-  background: rgba(255, 253, 253, 0.86);
+  background: rgba(255, 253, 253, 0.92);
   border: 1.5px solid #FFFFFF;
   box-shadow: 0 10px 24px rgba(255, 107, 157, 0.14);
   color: #4A2535;
-  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease;
-  transform-style: preserve-3d;
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
 }
 
 .bio-card.is-glowing {
@@ -1577,8 +1577,8 @@ body[data-vibe="concert"] .hub-player-box {
   padding: 7px;
   border-radius: 26px;
   background: var(--glass-bg-strong);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1.5px solid var(--glass-border);
   box-shadow: 0 14px 34px rgba(255, 107, 157, 0.28);
 }
@@ -1591,7 +1591,7 @@ body[data-vibe="concert"] .hub-player-box {
   gap: 2px;
   padding: 7px 4px;
   border-radius: 19px;
-  transition: background 0.3s ease, transform 0.25s var(--ease-spring);
+  transition: background 0.25s ease, transform 0.22s var(--ease-spring);
 }
 
 .dock-item:active {
@@ -1628,7 +1628,6 @@ body[data-vibe="concert"] .hub-player-box {
   position: absolute;
   inset: 0;
   background: rgba(74, 37, 53, 0.45);
-  backdrop-filter: blur(6px);
 }
 
 .mini-modal-body {
@@ -1639,7 +1638,7 @@ body[data-vibe="concert"] .hub-player-box {
   max-height: 88dvh;
   overflow-y: auto;
   padding: 18px 14px;
-  animation: sceneEnter 0.4s var(--ease-spring) both;
+  animation: sceneEnter 0.38s var(--ease-spring) both;
 }
 
 .close-x-btn {
