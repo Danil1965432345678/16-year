@@ -1,33 +1,270 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title></title>
-<link rel="stylesheet" type="text/css" href="style/css.css"></head>
-<body>
-<p><center><font color="green"> Денис Пасынков </font> </center></p>
-<h1><center><font color="red"> Мое Хобби </font> </center></h1>
-<p><center><font color="blue">Я люблю играть на компьютере и смотреть фильмы. Это два занятия, которые доставляют мне радость, позволяют развлечься от повседневных забот и приобщиться к удивительным мирам. Каждому из них по-своему интересно, и я н
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFD6E7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>С 16-летием! ✨</title>
 
-Почему я люблю играть в компьютер
-Компьютерные игры – это не просто развлечение, целый мир, полный приключений, вызовов и возможностей. Когда я запускаю игру, я погружаюсь в другую реальность, где могу быть кем угодно: от средневекового рыцаря до боевого пилота. Игры дают мне возможность собрать огромные виртуальные миры, выполнить сложную задачу и стать частью увл.
+  <!-- Google Fonts с поддержкой кириллицы -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
 
-Я особенно люблю игры с хорошим сюжетом, где можно наблюдать за развитием событий, принимать решения и видеть, как они меняют мир вокруг. Такие игры за размышление, переживание за персонажами и ощущение себя частью чего-то большого. А еще мне нравятся соревновательные игры, где важна скорость, тактика и умение работать в команде. Когда я выигрываю сложный матч или прохожу трудовой уровень, я ощущаю
+  <link rel="stylesheet" href="style/style.css" />
+</head>
+<body data-vibe="zephyr" data-magic="normal">
+  <!-- Живой градиентный фон и парящие сферы -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+    <div class="shimmer-overlay"></div>
+  </div>
 
-Кроме того, игры – это не только одиночное развлечение. Онлайн-игры позволяют общаться с людьми со всего мира, находить друзей, общаться и соревноваться. Это как отдельная вселенная, гд
+  <!-- Полноэкранный Canvas для блёсток, частиц при тапе и конфетти -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
-Почему я люблю смотреть фильмы
-Фильмы – это другой способ погружения в интересную историю. Если в играх я управляю персонажем, то в кино я наблюдаю за развитием событий, наслаждаюсь визуальной частью, переживаю за героями. Хороший фильм может вызвать бурю эмоций – радость, грусть, восхищение, напряжение.
+  <!-- =========================================================
+       ЭКРАН 1: ИНТЕРАКТИВНОЕ ШОУ (STORIES + МИНИ-ИГРЫ)
+       ========================================================= -->
+  <main id="show-layer" class="show-layer is-hidden" aria-live="polite">
+    <!-- Верхняя панель сторис -->
+    <header id="show-hud" class="show-hud is-hidden">
+      <div id="story-progress-bars" class="story-progress-bars"></div>
+      <div class="show-hud-controls">
+        <span id="show-step-label" class="show-step-label">История</span>
+        <button id="show-skip-btn" class="pill-btn pill-btn-sm" type="button">
+          <span>Дальше</span>
+          <span class="arrow">›</span>
+        </button>
+      </div>
+    </header>
 
-Мне нравится, что в кино можно совершенно увидеть разные миры и эпохи. В один день я могу посмотреть научную фантастику и погрузиться в далекий космос, а на следующий – исторический фильм и погрузиться в прошлое. В каждом фильме есть что-то особенное: красивая картинка, глубокий смыс.
+    <!-- Контейнер текущей сцены шоу -->
+    <section id="show-stage" class="show-stage"></section>
+  </main>
 
-Я люблю смотреть как в одиночестве, полностью погружаясь в сюжет, так и в фильмы компании друзей, обсуждая интересные моменты. Иногда кино обретает настоящее вдохновение – после хорошего фильма хочется мечтать, рассуждать или даже что-то обо мне.
+  <!-- =========================================================
+       ЭКРАН 2: ФИНАЛЬНЫЙ ИНТЕРАКТИВНЫЙ ХАБ
+       ========================================================= -->
+  <div id="hub-layer" class="hub-layer is-hidden">
+    <!-- Шапка хаба -->
+    <header class="hub-header glass-card">
+      <div class="hub-header-top">
+        <div class="hub-title-wrap">
+          <div class="sweet-badge">
+            <span class="sparkle-dot"></span>
+            <span>SWEET 16 EDITION</span>
+          </div>
+          <h1 class="hub-title">С 16-летием! 💖</h1>
+        </div>
+        <button id="replay-show-btn" class="replay-btn" type="button" title="Запустить шоу с самого начала">
+          <span class="replay-icon">✨</span>
+          <span class="replay-text">Проиграть анимацию<br />ещё раз</span>
+        </button>
+      </div>
 
-Игры и кино – идеальное сочетание
-Для меня игры и кино – не просто хобби, это часть моей жизни. Они помогают мне расслабиться, пережить яркие эмоции и узнать что-то новое. В играх я переживаю тяжелые события, а в фильмах – наблюдатель, но оба эти увлечения дарят мне радость и делают мою жизнь и
+      <!-- Панель интерактивных тумблеров -->
+      <div class="toggles-panel">
+        <label class="toggle-chip" for="toggle-magic">
+          <input type="checkbox" id="toggle-magic" />
+          <span class="toggle-visual"></span>
+          <span class="toggle-label">✨ Блёстки: <b id="magic-state-text">Обычно</b></span>
+        </label>
 
-Я не представляю, что было бы, если бы у меня не было возможности играть в компьютере и смотреть фильмы. Это то, что наполняет мои дни смыслом, дает возможность отдыхать, мечтать и просто получать удовольствие от хорошей истории.</font> </center></p>
+        <label class="toggle-chip" for="toggle-vibe">
+          <input type="checkbox" id="toggle-vibe" />
+          <span class="toggle-visual"></span>
+          <span class="toggle-label">🎸 Вайб: <b id="vibe-state-text">Зефир</b></span>
+        </label>
 
+        <label class="toggle-chip" for="toggle-sfx">
+          <input type="checkbox" id="toggle-sfx" checked />
+          <span class="toggle-visual"></span>
+          <span class="toggle-label">🔔 Звуки: <b id="sfx-state-text">Вкл</b></span>
+        </label>
+      </div>
+
+      <!-- Мини-пасхалка КСБ-концерта -->
+      <div id="ksb-banner" class="ksb-banner is-hidden">
+        <img src="img/guel.jpg" alt="Гуэль из КСБ" class="ksb-avatar" />
+        <div class="ksb-banner-text">
+          <strong>Режим КСБ-концерта активирован! 🎸</strong>
+          <span>Гуэль одобряет твой музыкальный вкус на все 100%</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Область вкладок -->
+    <main class="hub-content">
+      <!-- ВКЛАДКА 1: ГЛАВНАЯ / ПРИКОЛЫ -->
+      <section id="tab-home" class="tab-panel is-active">
+        <!-- Кликер милоты -->
+        <article class="glass-card clicker-card">
+          <div class="card-head-row">
+            <div>
+              <h2 class="section-title">Счётчик милоты 💎</h2>
+              <p class="section-sub">Тапай по кристаллу и открывай звания</p>
+            </div>
+            <div class="tap-counter-pill">
+              <span id="tap-count">0</span> тапов
+            </div>
+          </div>
+
+          <div class="clicker-arena">
+            <button id="love-clicker-btn" class="love-clicker-btn" type="button" aria-label="Нажми для милоты">
+              <span class="clicker-ring"></span>
+              <span class="clicker-core">💖</span>
+            </button>
+          </div>
+
+          <div class="rank-box">
+            <span class="rank-caption">Твоё звание:</span>
+            <strong id="rank-title" class="rank-title">Искорка дня ✨</strong>
+            <div class="rank-progress-track">
+              <div id="rank-progress-fill" class="rank-progress-fill"></div>
+            </div>
+            <span id="rank-next-hint" class="rank-next-hint">До следующего уровня: 16 тапов</span>
+          </div>
+        </article>
+
+        <!-- Свайп-карточки: 16 пожеланий и фактов -->
+        <article class="glass-card wishes-card">
+          <div class="card-head-row">
+            <div>
+              <h2 class="section-title">16 пожеланий для тебя 🌸</h2>
+              <p class="section-sub">Свайпай карточку или жми «Дальше»</p>
+            </div>
+            <span id="wish-counter" class="mini-pill">1 / 16</span>
+          </div>
+
+          <div id="wish-deck" class="wish-deck"></div>
+
+          <div class="wish-actions">
+            <button id="wish-prev-btn" class="pill-btn pill-btn-soft" type="button">‹ Назад</button>
+            <button id="wish-next-btn" class="pill-btn" type="button">Следующая ›</button>
+          </div>
+        </article>
+
+        <!-- Случайный комплимент -->
+        <article class="glass-card compliment-card">
+          <h2 class="section-title">Генератор комплиментов 💌</h2>
+          <div id="compliment-box" class="compliment-box">
+            Нажми на кнопку ниже, чтобы получить порцию тепла и улыбки ✨
+          </div>
+          <button id="compliment-btn" class="primary-glow-btn" type="button">
+            Получить комплимент ✨
+          </button>
+        </article>
+      </section>
+
+      <!-- ВКЛАДКА 2: МУЗЫКА (ТОП-5) -->
+      <section id="tab-music" class="tab-panel">
+        <article class="glass-card music-hero-card">
+          <div class="card-head-row">
+            <div>
+              <h2 class="section-title">Твой Топ-5 треков 🎧</h2>
+              <p class="section-sub">Полные версии с мягким переключением</p>
+            </div>
+            <div id="hub-eq" class="eq-bars is-paused" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Активный мини-плеер -->
+          <div class="hub-player-box">
+            <div class="hub-player-meta">
+              <span id="hub-now-rank" class="hub-now-rank">#1</span>
+              <div class="hub-now-info">
+                <strong id="hub-now-title">Выбери трек ниже</strong>
+                <span id="hub-now-artist">Нажми Play, чтобы слушать</span>
+              </div>
+              <button id="hub-main-play" class="play-circle-btn" type="button" aria-label="Воспроизвести или пауза">
+                ▶
+              </button>
+            </div>
+
+            <div class="seek-row">
+              <span id="hub-time-cur" class="time-label">0:00</span>
+              <input id="hub-seek-bar" class="seek-bar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Перемотка трека" />
+              <span id="hub-time-dur" class="time-label">0:00</span>
+            </div>
+          </div>
+
+          <!-- Список 5 песен -->
+          <div id="hub-track-list" class="hub-track-list"></div>
+        </article>
+      </section>
+
+      <!-- ВКЛАДКА 3: ЖИВОТНЫЕ -->
+      <section id="tab-animals" class="tab-panel">
+        <article class="glass-card">
+          <div class="card-head-row">
+            <div>
+              <h2 class="section-title">Твоё трио животных 🐾</h2>
+              <p class="section-sub">Вот с кем ты ассоциируешься</p>
+            </div>
+            <button id="replay-animals-quiz" class="pill-btn pill-btn-soft" type="button">
+              Переиграть тест
+            </button>
+          </div>
+
+          <div id="hub-animals-grid" class="gallery-cards"></div>
+        </article>
+      </section>
+
+      <!-- ВКЛАДКА 4: АНИМЕ -->
+      <section id="tab-anime" class="tab-panel">
+        <article class="glass-card">
+          <div class="card-head-row">
+            <div>
+              <h2 class="section-title">Твои аниме-героини ✨</h2>
+              <p class="section-sub">Нажми на карточку для сияния</p>
+            </div>
+            <button id="replay-anime-quiz" class="pill-btn pill-btn-soft" type="button">
+              Переиграть тест
+            </button>
+          </div>
+
+          <div id="hub-anime-grid" class="gallery-cards"></div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Нижняя док-панель навигации под большой палец -->
+    <nav class="bottom-dock" aria-label="Навигация по разделам">
+      <button class="dock-item is-active" data-tab="tab-home" type="button">
+        <span class="dock-icon">💖</span>
+        <span class="dock-label">Главная</span>
+      </button>
+      <button class="dock-item" data-tab="tab-music" type="button">
+        <span class="dock-icon">🎧</span>
+        <span class="dock-label">Музыка</span>
+      </button>
+      <button class="dock-item" data-tab="tab-animals" type="button">
+        <span class="dock-icon">🦊</span>
+        <span class="dock-label">Животные</span>
+      </button>
+      <button class="dock-item" data-tab="tab-anime" type="button">
+        <span class="dock-icon">🌸</span>
+        <span class="dock-label">Аниме</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Модальное окно мини-игры (для переигрывания теста из Хаба) -->
+  <div id="mini-quiz-modal" class="mini-modal is-hidden" role="dialog" aria-modal="true">
+    <div class="mini-modal-backdrop"></div>
+    <div class="mini-modal-body glass-card">
+      <button id="close-mini-modal" class="close-x-btn" type="button" aria-label="Закрыть">✕</button>
+      <div id="mini-modal-content"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
 </body>
 </html>
