@@ -756,7 +756,7 @@
       ];
 
       MUSIC_TRACKS.forEach((track) => {
-        steps.push({ type: 'clip', track, label: `Топ-5 · Место #${track.rank}`, duration: 5000 });
+        steps.push({ type: 'clip', track, label: `Топ-5 · Место #${track.rank}`, duration: 10000 });
       });
 
       steps.push(
