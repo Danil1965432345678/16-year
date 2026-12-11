@@ -1,6 +1,14 @@
-/* =========================================================
-     1. КОНФИГ КОНТЕНТА И ТОЧНЫЕ ПУТИ К ФАЙЛАМ
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. НАСТРОЙКИ И ТОЧНЫЕ ПУТИ К ФАЙЛАМ
      ========================================================= */
+  const CLIP_DURATION_MS = 10000; // Длительность отрывков в шоу (10 секунд)
+
+  const SILENT_WAV =
+    'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
   const STORAGE_KEYS = {
     completed: 'bday16_completed',
     results: 'bday16_results',
@@ -110,7 +118,6 @@
     },
   ];
 
-  // От 5-го места к 1-му (для показа в шоу); clip-4-belochka имеет расширение .m4a!
   const MUSIC_TRACKS = [
     {
       rank: 5,
@@ -190,7 +197,7 @@
   ];
 
   /* =========================================================
-     2. CANVAS-ДВИЖОК БЛЁСТОК, ИСКР И КОНФЕТТИ
+     2. ЛЁГКИЙ CANVAS-ДВИЖОК БЛЁСТОК (НЕ ТОРМОЗИТ СКРОЛЛ)
      ========================================================= */
   class SparkleCanvas {
     constructor(canvas) {
@@ -199,7 +206,7 @@
       this.ambient = [];
       this.bursts = [];
       this.magicHigh = false;
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       this.resize();
       window.addEventListener('resize', () => this.resize());
       this.initAmbient();
@@ -209,8 +216,8 @@
     resize() {
       this.w = window.innerWidth;
       this.h = window.innerHeight;
-      this.canvas.width = this.w * this.dpr;
-      this.canvas.height = this.h * this.dpr;
+      this.canvas.width = Math.floor(this.w * this.dpr);
+      this.canvas.height = Math.floor(this.h * this.dpr);
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     }
 
@@ -220,7 +227,7 @@
     }
 
     initAmbient() {
-      const target = this.magicHigh ? 68 : 30;
+      const target = this.magicHigh ? 34 : 16;
       this.ambient = [];
       for (let i = 0; i < target; i++) {
         this.ambient.push(this.createAmbientParticle(true));
@@ -231,104 +238,96 @@
       const colors = ['#FFFFFF', '#FFD6E7', '#FF9EBB', '#FF6B9D', '#FFE4F0'];
       return {
         x: Math.random() * this.w,
-        y: randomY ? Math.random() * this.h : this.h + 15,
-        size: (this.magicHigh ? 2.4 : 1.7) + Math.random() * (this.magicHigh ? 4.2 : 2.6),
-        vy: -(0.22 + Math.random() * (this.magicHigh ? 0.75 : 0.42)),
-        vx: (Math.random() - 0.5) * 0.35,
+        y: randomY ? Math.random() * this.h : this.h + 12,
+        size: (this.magicHigh ? 2.4 : 1.8) + Math.random() * (this.magicHigh ? 3.5 : 2.2),
+        vy: -(0.28 + Math.random() * (this.magicHigh ? 0.68 : 0.4)),
+        vx: (Math.random() - 0.5) * 0.3,
         phase: Math.random() * Math.PI * 2,
-        isHeart: Math.random() < (this.magicHigh ? 0.28 : 0.14),
+        isHeart: Math.random() < (this.magicHigh ? 0.3 : 0.16),
         color: colors[Math.floor(Math.random() * colors.length)],
       };
     }
 
-    burst(x, y, count = 14) {
+    burst(x, y, count = 12) {
       const colors = ['#FFFFFF', '#FF9EBB', '#FF6B9D', '#FFD6E7', '#FF4785'];
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-        const speed = 1.6 + Math.random() * 4.2;
+        const speed = 1.6 + Math.random() * 4;
         this.bursts.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.1,
-          gravity: 0.09,
+          vy: Math.sin(angle) * speed - 1,
+          gravity: 0.1,
           life: 1,
-          decay: 0.02 + Math.random() * 0.018,
-          size: 2.8 + Math.random() * 4.5,
+          decay: 0.024 + Math.random() * 0.018,
+          size: 2.8 + Math.random() * 4,
           isHeart: Math.random() < 0.35,
           color: colors[Math.floor(Math.random() * colors.length)],
-          rot: Math.random() * Math.PI,
-          vRot: (Math.random() - 0.5) * 0.15,
         });
       }
     }
 
-    confetti(originY = this.h * 0.36) {
-      const colors = ['#FF6B9D', '#FFD6E7', '#FFFFFF', '#FF9EBB', '#FF4785', '#F9C6D7'];
-      for (let i = 0; i < 65; i++) {
+    confetti(originY = this.h * 0.35) {
+      const colors = ['#FF6B9D', '#FFD6E7', '#FFFFFF', '#FF9EBB', '#FF4785'];
+      for (let i = 0; i < 45; i++) {
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
-        const speed = 3.2 + Math.random() * 6.8;
+        const speed = 3 + Math.random() * 6;
         this.bursts.push({
-          x: this.w * (0.25 + Math.random() * 0.5),
+          x: this.w * (0.2 + Math.random() * 0.6),
           y: originY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           gravity: 0.14,
           life: 1,
-          decay: 0.009 + Math.random() * 0.008,
-          size: 4 + Math.random() * 5,
+          decay: 0.011 + Math.random() * 0.008,
+          size: 4 + Math.random() * 4.5,
           isRect: Math.random() < 0.65,
           isHeart: Math.random() >= 0.65,
           color: colors[Math.floor(Math.random() * colors.length)],
-          rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.2,
         });
       }
     }
 
-    drawHeart(ctx, x, y, size, color, alpha, rot = 0) {
-      ctx.save();
+    drawHeart(ctx, x, y, size, color, alpha) {
       ctx.globalAlpha = alpha;
-      ctx.translate(x, y);
-      ctx.rotate(rot);
       ctx.fillStyle = color;
-      const s = size * 0.65;
+      const s = size * 0.6;
       ctx.beginPath();
-      ctx.moveTo(0, s * 0.4);
-      ctx.bezierCurveTo(-s, -s * 0.5, -s * 1.6, s * 0.7, 0, s * 1.6);
-      ctx.bezierCurveTo(s * 1.6, s * 0.7, s, -s * 0.5, 0, s * 0.4);
+      ctx.moveTo(x, y + s * 0.4);
+      ctx.bezierCurveTo(x - s, y - s * 0.5, x - s * 1.5, y + s * 0.7, x, y + s * 1.5);
+      ctx.bezierCurveTo(x + s * 1.5, y + s * 0.7, x + s, y - s * 0.5, x, y + s * 0.4);
       ctx.fill();
-      ctx.restore();
     }
 
     drawSparkle(ctx, x, y, size, color, alpha) {
-      ctx.save();
       ctx.globalAlpha = alpha;
       ctx.fillStyle = color;
-      ctx.translate(x, y);
       ctx.beginPath();
-      ctx.moveTo(0, -size);
-      ctx.quadraticCurveTo(size * 0.18, -size * 0.18, size, 0);
-      ctx.quadraticCurveTo(size * 0.18, size * 0.18, 0, size);
-      ctx.quadraticCurveTo(-size * 0.18, size * 0.18, -size, 0);
-      ctx.quadraticCurveTo(-size * 0.18, -size * 0.18, 0, -size);
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x + size * 0.35, y - size * 0.35);
+      ctx.lineTo(x + size, y);
+      ctx.lineTo(x + size * 0.35, y + size * 0.35);
+      ctx.lineTo(x, y + size);
+      ctx.lineTo(x - size * 0.35, y + size * 0.35);
+      ctx.lineTo(x - size, y);
+      ctx.lineTo(x - size * 0.35, y - size * 0.35);
+      ctx.closePath();
       ctx.fill();
-      ctx.restore();
     }
 
     loop() {
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.w, this.h);
 
-      // Парящие фоновые блёстки
       for (let i = 0; i < this.ambient.length; i++) {
         const p = this.ambient[i];
-        p.x += p.vx + Math.sin(p.phase) * 0.18;
+        p.x += p.vx + Math.sin(p.phase) * 0.15;
         p.y += p.vy;
         p.phase += 0.04;
-        const alpha = 0.25 + ((Math.sin(p.phase) + 1) * 0.5) * 0.55;
+        const alpha = 0.25 + ((Math.sin(p.phase) + 1) * 0.5) * 0.5;
 
-        if (p.y < -20 || p.x < -20 || p.x > this.w + 20) {
+        if (p.y < -18 || p.x < -18 || p.x > this.w + 18) {
           this.ambient[i] = this.createAmbientParticle(false);
         }
 
@@ -339,14 +338,12 @@
         }
       }
 
-      // Взрывные частицы при тапах и конфетти
       for (let i = this.bursts.length - 1; i >= 0; i--) {
         const b = this.bursts[i];
         b.x += b.vx;
         b.y += b.vy;
         b.vy += b.gravity;
         b.vx *= 0.985;
-        b.rot += b.vRot;
         b.life -= b.decay;
 
         if (b.life <= 0) {
@@ -355,26 +352,23 @@
         }
 
         if (b.isRect) {
-          ctx.save();
           ctx.globalAlpha = b.life;
-          ctx.translate(b.x, b.y);
-          ctx.rotate(b.rot);
           ctx.fillStyle = b.color;
-          ctx.fillRect(-b.size / 2, -b.size * 0.35, b.size, b.size * 0.7);
-          ctx.restore();
+          ctx.fillRect(b.x - b.size / 2, b.y - b.size * 0.35, b.size, b.size * 0.7);
         } else if (b.isHeart) {
-          this.drawHeart(ctx, b.x, b.y, b.size, b.color, b.life, b.rot);
+          this.drawHeart(ctx, b.x, b.y, b.size, b.color, b.life);
         } else {
           this.drawSparkle(ctx, b.x, b.y, b.size, b.color, b.life);
         }
       }
 
+      ctx.globalAlpha = 1;
       requestAnimationFrame(() => this.loop());
     }
   }
 
   /* =========================================================
-     3. WEB AUDIO UI-ЗВУКИ И ЧИСТЫЙ МУЗЫКАЛЬНЫЙ ДВИЖОК
+     3. UI-ЗВУКИ И НАДЁЖНЫЙ ЕДИНЫЙ МУЗЫКАЛЬНЫЙ ПЛЕЕР
      ========================================================= */
   class SoundFX {
     constructor() {
@@ -398,7 +392,7 @@
       this.enabled = Boolean(val);
     }
 
-    tone(freq, duration = 0.11, type = 'sine', vol = 0.08, delay = 0) {
+    tone(freq, duration = 0.1, type = 'sine', vol = 0.07, delay = 0) {
       if (!this.enabled) return;
       const ctx = this.unlock();
       if (!ctx) return;
@@ -418,103 +412,83 @@
     }
 
     pop() {
-      this.tone(660, 0.09, 'sine', 0.06);
-      this.tone(880, 0.08, 'triangle', 0.04, 0.025);
+      this.tone(660, 0.08, 'sine', 0.055);
+      this.tone(880, 0.07, 'triangle', 0.04, 0.02);
     }
 
     success() {
-      this.tone(587.33, 0.14, 'triangle', 0.08, 0);
-      this.tone(783.99, 0.16, 'triangle', 0.08, 0.07);
-      this.tone(1046.5, 0.24, 'sine', 0.09, 0.14);
+      this.tone(587.33, 0.13, 'triangle', 0.075, 0);
+      this.tone(783.99, 0.15, 'triangle', 0.075, 0.07);
+      this.tone(1046.5, 0.22, 'sine', 0.085, 0.14);
     }
 
     oops() {
-      this.tone(330, 0.14, 'sine', 0.06, 0);
-      this.tone(277, 0.18, 'sine', 0.05, 0.09);
+      this.tone(330, 0.13, 'sine', 0.055, 0);
+      this.tone(277, 0.16, 'sine', 0.05, 0.08);
     }
   }
 
   class MusicEngine {
-    constructor(soundFX) {
-      this.soundFX = soundFX;
-      this.pool = new Map();
-      this.useWebAudio = window.location.protocol.startsWith('http');
-      this.sessionId = 0;
+    constructor() {
+      // Единственный экземпляр Audio — гарантирует отсутствие наложений и стабильную работу на iOS/Android
+      this.audio = new Audio();
+      this.audio.preload = 'auto';
+      this.audio.playsInline = true;
+
+      this.unlocked = false;
       this.activeSrc = null;
+      this.sessionId = 0;
       this.fadeRaf = null;
       this.clipTimer = null;
       this.fadeOutTimer = null;
+
       this.onTrackProgress = null;
       this.onTrackEnded = null;
+
+      this.audio.addEventListener('timeupdate', () => {
+        if (this.activeSrc && this.onTrackProgress) {
+          this.onTrackProgress(this.audio.currentTime || 0, this.audio.duration || 0);
+        }
+      });
+
+      this.audio.addEventListener('ended', () => {
+        const endedSrc = this.activeSrc;
+        if (endedSrc && this.onTrackEnded) {
+          this.onTrackEnded(endedSrc);
+        }
+      });
+    }
+
+    // Обязательная синхронная разблокировка внутри клика пользователя
+    unlock() {
+      if (this.unlocked) return;
+      this.unlocked = true;
+      try {
+        this.audio.src = SILENT_WAV;
+        const p = this.audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (this.audio.src === SILENT_WAV) {
+              this.audio.pause();
+              this.audio.currentTime = 0;
+            }
+          }).catch(() => {});
+        }
+      } catch (_) {}
     }
 
     preloadAll() {
+      // Фоновое кеширование без блокировки основного плеера
       MUSIC_TRACKS.forEach((t) => {
-        this.getEntry(t.clipSrc);
-        this.getEntry(t.fullSrc);
+        [t.clipSrc, t.fullSrc].forEach((url) => {
+          const pre = new Audio();
+          pre.preload = 'metadata';
+          pre.src = url;
+        });
       });
     }
 
-    getEntry(src) {
-      if (this.pool.has(src)) return this.pool.get(src);
-
-      const audio = new Audio();
-      audio.src = src;
-      audio.preload = 'auto';
-      audio.playsInline = true;
-
-      const entry = {
-        src,
-        audio,
-        gainNode: null,
-        connected: false,
-        currentGain: 0,
-      };
-
-      audio.addEventListener('timeupdate', () => {
-        if (this.activeSrc === src && this.onTrackProgress) {
-          this.onTrackProgress(audio.currentTime || 0, audio.duration || 0);
-        }
-      });
-
-      audio.addEventListener('ended', () => {
-        if (this.activeSrc === src && this.onTrackEnded) {
-          this.onTrackEnded(src);
-        }
-      });
-
-      this.pool.set(src, entry);
-      return entry;
-    }
-
-    attachGain(entry) {
-      if (!this.useWebAudio || entry.connected) return;
-      const ctx = this.soundFX.unlock();
-      if (!ctx) return;
-      try {
-        const source = ctx.createMediaElementSource(entry.audio);
-        const gainNode = ctx.createGain();
-        gainNode.gain.setValueAtTime(0, ctx.currentTime);
-        source.connect(gainNode);
-        gainNode.connect(ctx.destination);
-        entry.gainNode = gainNode;
-        entry.connected = true;
-      } catch (_) {
-        // Fallback на audio.volume
-      }
-    }
-
-    setEntryGain(entry, value) {
-      const clamped = Math.max(0, Math.min(1, value));
-      entry.currentGain = clamped;
-      if (entry.gainNode && this.soundFX.ctx) {
-        entry.gainNode.gain.setValueAtTime(clamped, this.soundFX.ctx.currentTime);
-      } else {
-        entry.audio.volume = clamped;
-      }
-    }
-
-    animateGain(entry, fromVal, toVal, durationMs, session, onDone) {
+    fadeVolume(fromVal, toVal, durationMs, session, onDone) {
       if (this.fadeRaf) {
         cancelAnimationFrame(this.fadeRaf);
         this.fadeRaf = null;
@@ -524,8 +498,9 @@
         if (session !== this.sessionId) return;
         const t = Math.min(1, (now - start) / durationMs);
         const eased = 1 - Math.pow(1 - t, 3);
-        const val = fromVal + (toVal - fromVal) * eased;
-        this.setEntryGain(entry, val);
+        try {
+          this.audio.volume = Math.max(0, Math.min(1, fromVal + (toVal - fromVal) * eased));
+        } catch (_) {}
         if (t < 1) {
           this.fadeRaf = requestAnimationFrame(step);
         } else {
@@ -544,114 +519,107 @@
       }
       clearTimeout(this.clipTimer);
       clearTimeout(this.fadeOutTimer);
+      this.clipTimer = null;
+      this.fadeOutTimer = null;
 
-      this.pool.forEach((entry) => {
-        try {
-          this.setEntryGain(entry, 0);
-          entry.audio.pause();
-          entry.audio.currentTime = 0;
-        } catch (_) {}
-      });
+      try {
+        this.audio.pause();
+        this.audio.currentTime = 0;
+      } catch (_) {}
       this.activeSrc = null;
     }
 
     pauseActiveSoft(onDone) {
-      if (!this.activeSrc) {
+      if (!this.activeSrc || this.audio.paused) {
+        this.activeSrc = null;
         if (onDone) onDone();
         return;
       }
-      const entry = this.pool.get(this.activeSrc);
       const mySession = ++this.sessionId;
       clearTimeout(this.clipTimer);
       clearTimeout(this.fadeOutTimer);
 
-      if (!entry || entry.audio.paused) {
-        this.activeSrc = null;
-        if (onDone) onDone();
-        return;
-      }
-
-      const startGain = entry.currentGain || 1;
-      this.animateGain(entry, startGain, 0, 220, mySession, () => {
-        entry.audio.pause();
-        this.activeSrc = null;
+      const startVol = this.audio.volume || 0.9;
+      this.fadeVolume(startVol, 0, 200, mySession, () => {
+        try {
+          this.audio.pause();
+        } catch (_) {}
         if (onDone) onDone();
       });
     }
 
-    playClip5s(src, onAutoEnd) {
+    playClip(src, durationMs, onAutoEnd) {
       this.stopAllImmediate();
       const mySession = this.sessionId;
-      const entry = this.getEntry(src);
-      this.attachGain(entry);
       this.activeSrc = src;
 
-      entry.audio.currentTime = 0;
-      this.setEntryGain(entry, 0);
+      try {
+        this.audio.src = src;
+        this.audio.currentTime = 0;
+        this.audio.volume = 0.05;
+        this.audio.load();
+        const playPromise = this.audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {});
+        }
+      } catch (_) {}
 
-      const playPromise = entry.audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {});
-      }
+      this.fadeVolume(0.05, 0.95, 350, mySession);
 
-      this.animateGain(entry, 0, 0.92, 350, mySession);
-
-      // Плавное затухание за 350мс до конца 5-секундного отрывка
+      const fadeStart = Math.max(400, durationMs - 400);
       this.fadeOutTimer = setTimeout(() => {
         if (mySession !== this.sessionId) return;
-        this.animateGain(entry, entry.currentGain || 0.92, 0, 350, mySession);
-      }, 9650);
+        this.fadeVolume(this.audio.volume || 0.95, 0, 380, mySession);
+      }, fadeStart);
 
       this.clipTimer = setTimeout(() => {
         if (mySession !== this.sessionId) return;
         this.stopAllImmediate();
         if (onAutoEnd) onAutoEnd();
-      }, 10000);
+      }, durationMs);
     }
 
     playFull(src, resumeIfSame = false) {
-      if (resumeIfSame && this.activeSrc === src) {
-        const entry = this.pool.get(src);
-        if (entry && entry.audio.paused) {
-          const mySession = ++this.sessionId;
-          this.setEntryGain(entry, 0);
-          entry.audio.play().catch(() => {});
-          this.animateGain(entry, 0, 0.92, 320, mySession);
-          return true;
-        }
+      this.unlock();
+
+      if (resumeIfSame && this.activeSrc === src && this.audio.paused) {
+        const mySession = ++this.sessionId;
+        try {
+          this.audio.volume = 0.05;
+          this.audio.play().catch(() => {});
+        } catch (_) {}
+        this.fadeVolume(0.05, 0.95, 280, mySession);
+        return true;
       }
 
       this.stopAllImmediate();
       const mySession = this.sessionId;
-      const entry = this.getEntry(src);
-      this.attachGain(entry);
       this.activeSrc = src;
 
-      if (!resumeIfSame) {
-        entry.audio.currentTime = 0;
-      }
-      this.setEntryGain(entry, 0);
-      entry.audio.play().catch(() => {});
-      this.animateGain(entry, 0, 0.92, 350, mySession);
+      try {
+        this.audio.src = src;
+        this.audio.currentTime = 0;
+        this.audio.volume = 0.05;
+        this.audio.load();
+        this.audio.play().catch(() => {});
+      } catch (_) {}
+
+      this.fadeVolume(0.05, 0.95, 320, mySession);
       return true;
     }
 
     seekActive(percent) {
-      if (!this.activeSrc) return;
-      const entry = this.pool.get(this.activeSrc);
-      if (entry && entry.audio.duration) {
-        entry.audio.currentTime = (percent / 100) * entry.audio.duration;
-      }
+      if (!this.activeSrc || !this.audio.duration) return;
+      this.audio.currentTime = (percent / 100) * this.audio.duration;
     }
 
     isPlaying(src) {
-      const entry = this.pool.get(src);
-      return Boolean(entry && this.activeSrc === src && !entry.audio.paused);
+      return Boolean(this.activeSrc === src && !this.audio.paused);
     }
   }
 
   /* =========================================================
-     4. ВСПОМОГАТЕЛЬНЫЕ UI-ЭФФЕКТЫ (ПЕЧАТЬ И 3D-НАКЛОН)
+     4. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (РЕАЛЬНЫЙ РАНДОМ И ТАЙПИНГ)
      ========================================================= */
   function typeText(el, text, speed = 42, isCancelled = () => false, onDone) {
     el.innerHTML = '';
@@ -672,13 +640,25 @@
         setTimeout(() => {
           if (!isCancelled()) cursor.remove();
           if (onDone) onDone();
-        }, 500);
+        }, 450);
       }
     };
     tick();
   }
 
-  function attachTilt(el) {
+  // Настоящий алгоритм перемешивания Фишера–Йетса
+  function shuffleCopy(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // 3D-наклон только на десктопах с мышкой, чтобы на телефонах не мешал скроллу
+  function attachTiltDesktopOnly(el) {
+    if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
     const reset = () => {
       el.style.transform = '';
     };
@@ -689,12 +669,6 @@
       el.style.transform = `perspective(700px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) scale(1.015)`;
     });
     el.addEventListener('pointerleave', reset);
-    el.addEventListener('pointercancel', reset);
-    el.addEventListener('pointerup', reset);
-  }
-
-  function shuffleCopy(arr) {
-    return arr.slice();
   }
 
   function formatTime(sec) {
@@ -731,6 +705,7 @@
 
       this.skipBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        this.music.unlock();
         this.soundFX.pop();
         this.next();
       });
@@ -738,6 +713,7 @@
       this.stage.addEventListener('click', (e) => {
         if (!this.canTapStageToSkip) return;
         if (e.target.closest('button, .quiz-card, .top5-row')) return;
+        this.music.unlock();
         this.soundFX.pop();
         this.next();
       });
@@ -747,21 +723,47 @@
       const steps = [
         { type: 'invite', label: 'Приглашение' },
         { type: 'guel', label: 'С Днём Рождения!', duration: 6800 },
-        { type: 'intro', label: 'Животные', duration: 3600, emoji: '🐾', heading: 'Сейчас ты узнаешь, с каким животным я тебя ассоциирую...', desc: 'Но сначала попробуй угадать сама! 🌸' },
+        {
+          type: 'intro',
+          label: 'Животные',
+          duration: 3600,
+          emoji: '🐾',
+          heading: 'Сейчас ты узнаешь, с каким животным я тебя ассоциирую...',
+          desc: 'Но сначала попробуй угадать сама! 🌸',
+        },
         { type: 'quiz', group: 'animals', roundIdx: 0, label: 'Животные · 1/3' },
         { type: 'quiz', group: 'animals', roundIdx: 1, label: 'Животные · 2/3' },
         { type: 'quiz', group: 'animals', roundIdx: 2, label: 'Животные · 3/3' },
         { type: 'trio', group: 'animals', label: 'Твоё трио', duration: 5000 },
-        { type: 'intro', label: 'Топ-5 песен', duration: 3300, emoji: '🎧', heading: 'Топ-5 песен, с которыми я тебя ассоциирую', desc: 'Прибавь звук — сейчас прозвучат 5 главных треков!' },
+        {
+          type: 'intro',
+          label: 'Топ-5 песен',
+          duration: 3300,
+          emoji: '🎧',
+          heading: 'Топ-5 песен, с которыми я тебя ассоциирую',
+          desc: 'Прибавь звук — сейчас прозвучат 5 главных треков!',
+        },
       ];
 
       MUSIC_TRACKS.forEach((track) => {
-        steps.push({ type: 'clip', track, label: `Топ-5 · Место #${track.rank}`, duration: 10000 });
+        steps.push({
+          type: 'clip',
+          track,
+          label: `Топ-5 · Место #${track.rank}`,
+          duration: CLIP_DURATION_MS,
+        });
       });
 
       steps.push(
         { type: 'top5summary', label: 'Весь Топ-5' },
-        { type: 'intro', label: 'Аниме', duration: 3600, emoji: '✨', heading: 'Теперь уровень для профи', desc: 'Угадай персонажей из аниме, с которыми я тебя ассоциирую ✨' },
+        {
+          type: 'intro',
+          label: 'Аниме',
+          duration: 3600,
+          emoji: '✨',
+          heading: 'Теперь уровень для профи',
+          desc: 'Угадай персонажей из аниме, с которыми я тебя ассоциирую ✨',
+        },
         { type: 'quiz', group: 'anime', roundIdx: 0, label: 'Аниме · 1/3' },
         { type: 'quiz', group: 'anime', roundIdx: 1, label: 'Аниме · 2/3' },
         { type: 'quiz', group: 'anime', roundIdx: 2, label: 'Аниме · 3/3' },
@@ -793,7 +795,6 @@
     }
 
     buildProgressBars() {
-      // Сегменты для шагов 1 .. N-1 (скрываем на стартовом конверте)
       this.barsWrap.innerHTML = '';
       for (let i = 1; i < this.steps.length; i++) {
         const seg = document.createElement('div');
@@ -813,8 +814,6 @@
         if (idx < activeIndex) {
           seg.classList.add('is-done');
           fill.style.width = '100%';
-        } else if (idx > activeIndex) {
-          fill.style.width = '0%';
         } else {
           fill.style.width = '0%';
         }
@@ -858,7 +857,7 @@
       setTimeout(() => {
         this.layer.classList.add('is-hidden');
         this.onFinish();
-      }, 620);
+      }, 550);
     }
 
     renderStep(index) {
@@ -880,7 +879,7 @@
       this.canTapStageToSkip = !['invite', 'quiz', 'top5summary', 'finalLetter'].includes(step.type);
 
       if (step.type === 'invite') {
-        this.renderInvite(token);
+        this.renderInvite();
       } else if (step.type === 'guel') {
         this.renderGuel(step, token);
       } else if (step.type === 'intro') {
@@ -906,7 +905,6 @@
       }, duration);
     }
 
-    /* Сцена 1: Приглашение */
     renderInvite() {
       this.stage.innerHTML = `
         <div class="scene-card glass-card">
@@ -928,15 +926,15 @@
       openBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.soundFX.unlock();
-        this.soundFX.success();
+        this.music.unlock();
         this.music.preloadAll();
+        this.soundFX.success();
         const rect = openBtn.getBoundingClientRect();
-        this.fx.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 24);
+        this.fx.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
         this.next();
       });
     }
 
-    /* Сцена 2: Поздравление + Камео Гуэля */
     renderGuel(step, token) {
       this.stage.innerHTML = `
         <div class="scene-card glass-card">
@@ -973,7 +971,6 @@
       this.scheduleAutoAdvance(step.duration, token);
     }
 
-    /* Вводные слайды */
     renderIntro(step, token) {
       this.stage.innerHTML = `
         <div class="scene-card glass-card">
@@ -986,13 +983,13 @@
       this.scheduleAutoAdvance(step.duration, token);
     }
 
-    /* Мини-игры (Животные и Аниме) */
     renderQuiz(step, token) {
       const seg = this.barsWrap.querySelector(`.story-seg[data-step="${this.currentIndex}"]`);
       if (seg) seg.classList.add('is-waiting');
 
       const dataset = step.group === 'animals' ? ANIMAL_ROUNDS : ANIME_ROUNDS;
       const round = dataset[step.roundIdx];
+      // Перемешиваем 4 карточки случайным образом каждый раз
       const options = shuffleCopy(round.options);
 
       this.stage.innerHTML = `
@@ -1021,11 +1018,12 @@
       let answered = false;
 
       cards.forEach((card) => {
-        attachTilt(card);
+        attachTiltDesktopOnly(card);
         card.addEventListener('click', (e) => {
           e.stopPropagation();
           if (answered || token !== this.stepToken) return;
           answered = true;
+          this.music.unlock();
 
           const isCorrect = card.dataset.correct === 'true';
           this.quizResults[step.group].push({
@@ -1044,7 +1042,7 @@
             });
             feedback.textContent = 'Верно, ты молодец! Идём дальше 💖';
             feedback.className = 'quiz-feedback is-shown is-good';
-            this.fx.burst(cx, cy, 24);
+            this.fx.burst(cx, cy, 20);
             this.soundFX.success();
           } else {
             card.classList.add('is-wrong');
@@ -1076,7 +1074,6 @@
       });
     }
 
-    /* Итоговые коллажи (3 животных / 3 аниме-героини) */
     renderTrio(step, token) {
       const items = step.group === 'animals' ? ANIMAL_SUMMARIES : ANIME_SUMMARIES;
       const heading =
@@ -1113,9 +1110,9 @@
       this.scheduleAutoAdvance(step.duration, token);
     }
 
-    /* Сцена 4: 5-секундный отрывок трека */
     renderClip(step, token) {
       const { track, duration } = step;
+      const totalSec = (duration / 1000).toFixed(0);
       this.stage.innerHTML = `
         <div class="scene-card glass-card">
           <div class="music-rank-badge">#${track.rank}</div>
@@ -1131,8 +1128,8 @@
               <div id="clip-fill" class="clip-timer-fill"></div>
             </div>
             <div class="clip-timer-meta">
-              <span>Отрывок 10 сек</span>
-              <span id="clip-sec-left">10.0 с</span>
+              <span>Отрывок ${totalSec} сек</span>
+              <span id="clip-sec-left">${totalSec}.0 с</span>
             </div>
           </div>
 
@@ -1159,13 +1156,12 @@
       };
       requestAnimationFrame(updateClipBar);
 
-      this.music.playClip5s(track.clipSrc, () => {
+      this.music.playClip(track.clipSrc, duration, () => {
         if (token !== this.stepToken) return;
         this.next();
       });
     }
 
-    /* Итоговый интерактивный Топ-5 в шоу */
     renderTop5Summary(token) {
       const seg = this.barsWrap.querySelector(`.story-seg[data-step="${this.currentIndex}"]`);
       if (seg) seg.classList.add('is-waiting');
@@ -1233,7 +1229,6 @@
       });
     }
 
-    /* Сцена 6: Финальное тёплое поздравление */
     renderFinalLetter(token) {
       const seg = this.barsWrap.querySelector(`.story-seg[data-step="${this.currentIndex}"]`);
       if (seg) seg.classList.add('is-done');
@@ -1261,7 +1256,7 @@
         e.stopPropagation();
         this.soundFX.success();
         const rect = e.currentTarget.getBoundingClientRect();
-        this.fx.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
+        this.fx.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
         this.completeShow();
       });
     }
@@ -1290,6 +1285,7 @@
       this.initMiniModal();
 
       document.getElementById('replay-show-btn').addEventListener('click', () => {
+        this.music.unlock();
         this.soundFX.pop();
         this.music.stopAllImmediate();
         this.layer.classList.add('is-hidden');
@@ -1302,7 +1298,6 @@
       this.syncHubPlayerUI();
     }
 
-    /* Тумблеры */
     initToggles() {
       const saved = (() => {
         try {
@@ -1357,7 +1352,6 @@
       });
     }
 
-    /* Нижний док навигации */
     initDock() {
       const dockItems = Array.from(document.querySelectorAll('.dock-item'));
       const panels = Array.from(document.querySelectorAll('.tab-panel'));
@@ -1374,7 +1368,6 @@
       });
     }
 
-    /* Кликер милоты */
     initClicker() {
       let taps = Number(localStorage.getItem(STORAGE_KEYS.taps) || 0);
       const countEl = document.getElementById('tap-count');
@@ -1424,13 +1417,12 @@
         this.fx.burst(
           e.clientX || rect.left + rect.width / 2,
           e.clientY || rect.top + rect.height / 2,
-          12
+          10
         );
         updateUI(beforeTitle);
       });
     }
 
-    /* Стопка свайп-карточек (16 пожеланий) */
     initWishDeck() {
       const deck = document.getElementById('wish-deck');
       const counter = document.getElementById('wish-counter');
@@ -1443,7 +1435,6 @@
         counter.textContent = `${current + 1} / ${WISHES_16.length}`;
         deck.innerHTML = '';
 
-        // Показываем текущую и 2 следующие карточки стопкой
         for (let offset = 2; offset >= 0; offset--) {
           const idx = (current + offset) % WISHES_16.length;
           const card = document.createElement('div');
@@ -1489,7 +1480,9 @@
       card.addEventListener('pointermove', (e) => {
         if (!dragging) return;
         dx = e.clientX - startX;
-        card.style.transform = `translateX(${dx}px) rotate(${dx * 0.04}deg)`;
+        if (Math.abs(dx) > 6) {
+          card.style.transform = `translateX(${dx}px) rotate(${dx * 0.04}deg)`;
+        }
       });
 
       const endDrag = () => {
@@ -1508,7 +1501,6 @@
       card.addEventListener('pointercancel', endDrag);
     }
 
-    /* Генератор комплиментов */
     initCompliments() {
       const box = document.getElementById('compliment-box');
       const btn = document.getElementById('compliment-btn');
@@ -1526,11 +1518,10 @@
 
         this.soundFX.success();
         const rect = btn.getBoundingClientRect();
-        this.fx.burst(rect.left + rect.width / 2, rect.top, 16);
+        this.fx.burst(rect.left + rect.width / 2, rect.top, 14);
       });
     }
 
-    /* Интерактивный плеер в Хабе (полные треки) */
     initHubPlayer() {
       this.hubOrderedTracks = [...MUSIC_TRACKS].sort((a, b) => a.rank - b.rank);
       this.selectedHubTrack = this.hubOrderedTracks[0];
@@ -1626,7 +1617,6 @@
       });
     }
 
-    /* Галереи Животных и Аниме */
     initGalleries() {
       const renderBioCards = (containerId, items) => {
         const container = document.getElementById(containerId);
@@ -1645,12 +1635,12 @@
           .join('');
 
         container.querySelectorAll('.bio-card').forEach((card) => {
-          attachTilt(card);
+          attachTiltDesktopOnly(card);
           card.addEventListener('click', (e) => {
             card.classList.add('is-glowing');
             setTimeout(() => card.classList.remove('is-glowing'), 750);
             this.soundFX.pop();
-            this.fx.burst(e.clientX, e.clientY, 14);
+            this.fx.burst(e.clientX, e.clientY, 12);
           });
         });
       };
@@ -1659,7 +1649,6 @@
       renderBioCards('hub-anime-grid', ANIME_SUMMARIES);
     }
 
-    /* Модалка переигрывания квиза из Хаба */
     initMiniModal() {
       const modal = document.getElementById('mini-quiz-modal');
       const content = document.getElementById('mini-modal-content');
@@ -1694,13 +1683,16 @@
           }
 
           const round = rounds[roundIdx];
+          // Рандомим 4 картинки и при переигрывании в Хабе
+          const shuffledOptions = shuffleCopy(round.options);
+
           content.innerHTML = `
             <div class="quiz-header" style="padding-right:28px;">
               <span class="quiz-counter">${roundIdx + 1} из 3</span>
               <h3 class="quiz-question">${round.title}</h3>
             </div>
             <div class="quiz-grid">
-              ${round.options
+              ${shuffledOptions
                 .map(
                   (opt) => `
                 <button class="quiz-card" data-correct="${opt.correct}" type="button">
@@ -1726,7 +1718,7 @@
                 card.classList.add('is-correct');
                 fb.textContent = 'Верно, ты молодец! 💖';
                 fb.className = 'quiz-feedback is-shown is-good';
-                this.fx.burst(e.clientX, e.clientY, 18);
+                this.fx.burst(e.clientX, e.clientY, 16);
                 this.soundFX.success();
               } else {
                 card.classList.add('is-wrong');
@@ -1761,18 +1753,18 @@
   }
 
   /* =========================================================
-     7. ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ И ГЛОБАЛЬНЫЙ ТАП-ЭФФЕКТ
+     7. ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
      ========================================================= */
   document.addEventListener('DOMContentLoaded', () => {
     const fx = new SparkleCanvas(document.getElementById('fx-canvas'));
     const soundFX = new SoundFX();
-    const music = new MusicEngine(soundFX);
+    const music = new MusicEngine();
 
-    // Искорки/сердечки в точке каждого касания по экрану
+    // Искорки при касании (без блокировки скролла)
     document.addEventListener(
       'pointerdown',
       (e) => {
-        fx.burst(e.clientX, e.clientY, 10);
+        fx.burst(e.clientX, e.clientY, 8);
       },
       { passive: true }
     );
@@ -1803,3 +1795,4 @@
       show.start();
     }
   });
+})();
