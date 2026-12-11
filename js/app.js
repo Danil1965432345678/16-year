@@ -1131,8 +1131,8 @@
               <div id="clip-fill" class="clip-timer-fill"></div>
             </div>
             <div class="clip-timer-meta">
-              <span>Отрывок 5 сек</span>
-              <span id="clip-sec-left">5.0 с</span>
+              <span>Отрывок 10 сек</span>
+              <span id="clip-sec-left">10.0 с</span>
             </div>
           </div>
 
