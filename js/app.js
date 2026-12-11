@@ -600,13 +600,13 @@
       this.fadeOutTimer = setTimeout(() => {
         if (mySession !== this.sessionId) return;
         this.animateGain(entry, entry.currentGain || 0.92, 0, 350, mySession);
-      }, 4650);
+      }, 9650);
 
       this.clipTimer = setTimeout(() => {
         if (mySession !== this.sessionId) return;
         this.stopAllImmediate();
         if (onAutoEnd) onAutoEnd();
-      }, 5000);
+      }, 10000);
     }
 
     playFull(src, resumeIfSame = false) {
